@@ -65,14 +65,14 @@ class HonkGoose(Goose):
     
     def mega_honk(self, player):
         if hasattr(player, 'panic_level'):
-            boost = PANIC_MEGA_HONK_FACTOR * self.honk_volume
+            boost = PANIC_CHANGES["mega_honk_factor"] * self.honk_volume
             player.panic_level = min(1.0, player.panic_level + boost)
             return f"{self.name} uses MEGA HONK! {player.name} panic: {player.panic_level:.2f}"
         return f"{self.name} tried to mega honk."
 
     def do_action(self, casino):
         target = casino.get_random_player()
-        if target and random.random() < HONK_GOOSE_MEGA_CHANCE: 
+        if target and random.random() < GOOSE["mega_honk_chance"]: 
             return casino.process_mega_honk(self, target)
         elif target:
             return casino.process_goose_honk(self, target)
@@ -92,13 +92,13 @@ class Player(AttackEntity):
         if self.balance < min_bet:
             return 0, None
             
-        risk_pct = PLAYER_RISK_BASE + (self.panic_level * PLAYER_RISK_FACTOR)
+        risk_pct = PLAYER["risk_base"] + (self.panic_level * PLAYER["risk_factor"])
         amount = int(self.balance * risk_pct)
         amount = max(min_bet, min(amount, max_bet))
         
-        if self.panic_level > PANIC_THRESHOLD_MEDIUM:
+        if self.panic_level > PANIC_THRESHOLDS["medium"]:
             bet_type = "number" 
-        elif self.panic_level > PANIC_THRESHOLD_LOW:
+        elif self.panic_level > PANIC_THRESHOLDS["low"]:
             bet_type = "dozen" 
         else:
             bet_type = "color"
@@ -106,7 +106,7 @@ class Player(AttackEntity):
         return amount, bet_type
 
     def do_action(self, casino):
-        if self.panic_level > PLAYER_RAGE_THRESHOLD and random.random() < PLAYER_RAGE_CHANCE:
+        if self.panic_level > PLAYER["rage_threshold"] and random.random() < PLAYER["rage_chance"]:
             target = casino.get_random_goose()
             if target:
                 return casino.process_player_attack(self, target)

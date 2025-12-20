@@ -44,30 +44,21 @@ class Casino:
         self._update_balance(player, -amount)
         self.bank += amount
         
-        win = False
-        coeff = 0
-        if bet_type == "color":
-            win = random.random() < ROULETTE_COLOR_WIN_CHANCE
-            coeff = ROULETTE_COLOR_PAYOUT
-        elif bet_type == "dozen":
-            win = random.random() < ROULETTE_DOZEN_WIN_CHANCE
-            coeff = ROULETTE_DOZEN_PAYOUT
-        elif bet_type == "number":
-            win = random.random() < ROULETTE_NUMBER_WIN_CHANCE
-            coeff = ROULETTE_NUMBER_PAYOUT
+        win_chance, payout = ROULETTE[bet_type]
+        win = random.random() < win_chance
             
         if win:
-            winnings = amount * coeff
+            winnings = amount * payout
             self._update_balance(player, winnings)
             self.bank -= winnings
-            player.panic_level = max(0.0, player.panic_level - PANIC_WIN_REDUCTION)
+            player.panic_level = max(0.0, player.panic_level + PANIC_CHANGES["win"])
             return f"BET: {player.name} WON {winnings} (Bet: {bet_type})"
         else:
-            player.panic_level = min(1.0, player.panic_level + PANIC_LOSS_INCREASE)
+            player.panic_level = min(1.0, player.panic_level + PANIC_CHANGES["loss"])
             return f"BET: {player.name} LOST {amount} (Bet: {bet_type})"
 
     def process_goose_honk(self, goose, target):
-        steal_amount = goose.honk_volume * GOOSE_STEAL_FACTOR
+        steal_amount = goose.honk_volume * GOOSE["steal_factor"]
         steal_amount = min(steal_amount, target.balance)
         
         if steal_amount > 0:
@@ -75,13 +66,13 @@ class Casino:
             current_income = self.goose_income.get(goose.name, 0)
             self.goose_income[goose.name] = current_income + steal_amount
             
-            target.panic_level = min(1.0, target.panic_level + PANIC_HONK_INCREASE)
+            target.panic_level = min(1.0, target.panic_level + PANIC_CHANGES["honk"])
             return f"ACTION: {goose.name} stole {steal_amount} from {target.name}!"
         return f"ACTION: {goose.name} honked at {target.name}."
 
     def process_mega_honk(self, goose, target):
         msg = goose.mega_honk(target)
-        steal = goose.honk_volume * GOOSE_MEGA_STEAL_FACTOR
+        steal = goose.honk_volume * GOOSE["mega_steal_factor"]
         if target.balance >= steal:
             self._update_balance(target, -steal)
             current_income = self.goose_income.get(goose.name, 0)
@@ -91,12 +82,12 @@ class Casino:
 
     def process_attack(self, goose, target):
         msg = goose.attack(target)
-        target.panic_level = min(1.0, target.panic_level + PANIC_ATTACK_INCREASE)
+        target.panic_level = min(1.0, target.panic_level + PANIC_CHANGES["goose_attack"])
         return f"ATTACK: {msg}"
 
     def process_player_attack(self, player, goose):
         msg = player.attack(goose)
-        player.panic_level = max(0.0, player.panic_level - PANIC_ATTACK_REDUCTION)
+        player.panic_level = max(0.0, player.panic_level + PANIC_CHANGES["player_attack"])
         return f"RAGE ATTACK: {msg}"
 
     def step(self):
@@ -108,7 +99,7 @@ class Casino:
         
         logs = []
         
-        if len(self.gooses) >= 2 and random.random() < GOOSE_MERGE_CHANCE:
+        if len(self.gooses) >= 2 and random.random() < GOOSE["merge_chance"]:
             g1, g2 = random.sample(list(self.gooses), 2)
             if type(g1) == Goose and type(g2) == Goose:
                 new_goose = g1 + g2
