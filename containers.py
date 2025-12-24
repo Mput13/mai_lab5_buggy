@@ -12,6 +12,18 @@ class CasinoBalance(dict):
         else:
              logging.info(f"[BALANCE LOG] {key}: New Account -> {value}")
 
+class GooseIncome(dict):
+    """
+    Словарь для хранения дохода гусей с логированием изменений.
+    """
+    def __setitem__(self, key, value):
+        old_val = self.get(key)
+        super().__setitem__(key, value)
+        if old_val is not None:
+             logging.info(f"[GOOSE INCOME LOG] {key}: {old_val} -> {value}")
+        else:
+             logging.info(f"[GOOSE INCOME LOG] {key}: New Goose -> {value}")
+
 class EntityCollection(list):
     """
     Базовая коллекция для сущностей.

@@ -1,14 +1,14 @@
 import random
 from config import *
 from models import Player, Goose, WarGoose, HonkGoose, Chip
-from containers import CasinoBalance, PlayerCollection, GooseCollection
+from containers import CasinoBalance, GooseIncome, PlayerCollection, GooseCollection
 
 class Casino:
     def __init__(self):
         self.players = PlayerCollection()
         self.gooses = GooseCollection()
         self.balances = CasinoBalance()
-        self.goose_income = CasinoBalance() 
+        self.goose_income = GooseIncome()
         self.bank = CASINO_START_BANK
 
     def register_player(self, player):
