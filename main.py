@@ -18,7 +18,7 @@ def main():
         ("Mellstroy", 1000, 100, 0.2, 15),
         ("Kostya", 2000, 100, 0.0, 30),
         ("Aboba", 1200, 100, 0.1, 20),
-        ("Balbes", 1000, 100, 0.0, 40) 
+        ("Balbes", 1000, 100, 0.0, 40)
     ]
 
     for name, bal, hp, panic, atk in players_data:
@@ -78,7 +78,7 @@ def main():
         time.sleep(SIMULATION_DELAY) 
 
     print("\n--- GAME OVER ---")
-    print(f"Total Steps: {step - 1}")
+    print(f"Total Steps: {step}")
     
     if casino.players:
         print("\nSURVIVORS (WINNERS):")

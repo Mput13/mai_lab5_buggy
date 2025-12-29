@@ -48,10 +48,9 @@ class Casino:
         win = random.random() < win_chance
             
         if win:
-            winnings = amount * payout
+            winnings = payout * amount
             self._update_balance(player, winnings)
             self.bank -= winnings
-            player.panic_level = max(0.0, player.panic_level + PANIC_CHANGES["win"])
             return f"BET: {player.name} WON {winnings} (Bet: {bet_type})"
         else:
             player.panic_level = min(1.0, player.panic_level + PANIC_CHANGES["loss"])
@@ -81,7 +80,7 @@ class Casino:
         return f"ACTION: {msg}"
 
     def process_attack(self, goose, target):
-        msg = goose.attack(target)
+        msg = goose.attack(goose)
         target.panic_level = min(1.0, target.panic_level + PANIC_CHANGES["goose_attack"])
         return f"ATTACK: {msg}"
 
@@ -131,25 +130,16 @@ class Casino:
     def _cleanup(self):
         eliminated_logs = []
         
-        to_remove_players = []
         for p in self.players:
             if p.hp <= 0:
-                to_remove_players.append((p, "DIED"))
-            elif p.balance <= 0:
-                to_remove_players.append((p, "WENT BANKRUPT"))
-                
-        for p, reason in to_remove_players:
-            if p in self.players:
                 self.players.remove(p)
-                eliminated_logs.append(f"ELIMINATION: Player {p.name} {reason}!")
+                eliminated_logs.append(f"ELIMINATION: Player {p.name} DIED!")
+            elif p.balance <= 0:
+                self.players.remove(p)
+                eliminated_logs.append(f"ELIMINATION: Player {p.name} WENT BANKRUPT!")
 
-        to_remove_gooses = []
         for g in self.gooses:
             if g.hp <= 0:
-                to_remove_gooses.append(g)
-
-        for g in to_remove_gooses:
-            if g in self.gooses:
                 self.gooses.remove(g)
                 eliminated_logs.append(f"ELIMINATION: Goose {g.name} KILLED by angry players!")
                 

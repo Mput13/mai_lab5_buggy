@@ -3,7 +3,6 @@ from config import *
 
 class Entity:
     def __init__(self, name, hp=100, **kwargs):
-        super().__init__() 
         self.name = name
         self.hp = hp
 
@@ -12,7 +11,7 @@ class Entity:
         return f"{self.name} is dead"
     
     def do_action(self, casino):
-        return f"{self.name} does nothing."
+        return f"{self.name} мяу"
 
     def __repr__(self):
         return f"<{self.__class__.__name__}: {self.name}>"
@@ -76,7 +75,7 @@ class HonkGoose(Goose):
             return casino.process_mega_honk(self, target)
         elif target:
             return casino.process_goose_honk(self, target)
-        return f"{self.name} is silent."
+        return f"{self.name} goose said meow daaaaaamn"
 
 class Player(AttackEntity):
     def __init__(self, name, balance=0, hp=100, attack_power=1, panic_level=0.0):
@@ -106,7 +105,7 @@ class Player(AttackEntity):
         return amount, bet_type
 
     def do_action(self, casino):
-        if self.panic_level > PLAYER["rage_threshold"] and random.random() < PLAYER["rage_chance"]:
+        if self.panic_level > PLAYER["rage_threshold"] or random.random() < PLAYER["rage_chance"]:
             target = casino.get_random_goose()
             if target:
                 return casino.process_player_attack(self, target)
